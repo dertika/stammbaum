@@ -14,6 +14,16 @@ export interface DetailSettings {
 
 export const DEFAULT_DETAILS: DetailSettings = { photo: true, dates: true, events: true, places: true, notes: true }
 
+/** Zusätze zum Namen in Kacheln, Liste, Details und PDF */
+export interface NameSettings {
+  /** Rufname und Spitzname kursiv */
+  callName: boolean
+  /** Geburtsname als „(geb. …)“ */
+  birthName: boolean
+}
+
+export const DEFAULT_NAMES: NameSettings = { callName: true, birthName: true }
+
 export interface LifeEvent {
   /** Formatiertes Datum, z. B. „12. März 1921“ oder „um 1850“ */
   date?: string
@@ -25,8 +35,15 @@ export interface PersonSummary {
   gender: Gender
   /** true, wenn die Person als lebend gilt und für diesen Zugang anonymisiert wurde */
   anonymized?: boolean
+  /** Alle Vornamen */
   firstName: string
+  /** Rufname (meist einer der Vornamen) – nur, wenn die Anzeige eingeschaltet ist */
+  callName?: string
+  /** Spitzname – nur, wenn die Anzeige eingeschaltet ist */
+  nickName?: string
   lastName: string
+  /** Geburtsname, wenn er vom Nachnamen abweicht – nur, wenn die Anzeige eingeschaltet ist */
+  birthName?: string
   birth?: LifeEvent
   death?: LifeEvent
   /** URL des zugeschnittenen Profilbilds (nur wenn freigegeben) */
@@ -95,6 +112,7 @@ export const DEFAULT_DEPTH = 3
 /** Einstellungen unter „Anzeige“ im Admin-Bereich */
 export interface DisplaySettings {
   details: DetailSettings
+  names: NameSettings
   /** Gramps-Handle der globalen Startperson; null = Gramps-Hauptperson */
   startPersonId: string | null
   ancestryDepth: number
@@ -190,4 +208,4 @@ export interface FullLayout {
 }
 
 export const FULL_CARD_W = 210
-export const FULL_CARD_H = 64
+export const FULL_CARD_H = 80

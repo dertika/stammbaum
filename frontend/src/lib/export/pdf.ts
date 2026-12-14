@@ -1,8 +1,10 @@
 import { jsPDF } from 'jspdf'
 import { svg2pdf } from 'svg2pdf.js'
 import type { PersonSummary } from '../../../../shared/types.ts'
-import { fullName, initials } from '../format.ts'
+import { fitSegments, initials, joinSegments, nameParts, surnameSegments, type NameSegment } from '../format.ts'
 import boldUrl from './fonts/NotoSans-Bold.ttf?url'
+import boldItalicUrl from './fonts/NotoSans-BoldItalic.ttf?url'
+import italicUrl from './fonts/NotoSans-Italic.ttf?url'
 import regularUrl from './fonts/NotoSans-Regular.ttf?url'
 import {
   chooseOrientation, contentBounds, contentBox, fitInto, NAME_SIZE, PAGE_MARGIN, pageSize, pdfFileName, truncate,
@@ -55,14 +57,24 @@ async function toBase64(url: string): Promise<string> {
   return btoa(s)
 }
 
-/** Noto Sans einbetten – deckt Umlaute, osteuropäische Zeichen und † ab */
-async function createDoc(format: PaperFormat, orientation: 'portrait' | 'landscape') {
+/**
+ * Noto Sans einbetten – deckt Umlaute, osteuropäische Zeichen und † ab.
+ * Die kursiven Schnitte (Rufnamen) nur, wenn sie gebraucht werden.
+ */
+async function createDoc(format: PaperFormat, orientation: 'portrait' | 'landscape', italic: boolean) {
   const doc = new jsPDF({ unit: 'mm', format, orientation, compress: true })
-  const [regular, bold] = await Promise.all([toBase64(regularUrl), toBase64(boldUrl)])
-  doc.addFileToVFS('NotoSans-Regular.ttf', regular)
-  doc.addFont('NotoSans-Regular.ttf', FONT, 'normal')
-  doc.addFileToVFS('NotoSans-Bold.ttf', bold)
-  doc.addFont('NotoSans-Bold.ttf', FONT, 'bold')
+  const fonts: [string, string, string][] = [
+    ['NotoSans-Regular.ttf', regularUrl, 'normal'],
+    ['NotoSans-Bold.ttf', boldUrl, 'bold'],
+    ...(italic
+      ? [['NotoSans-Italic.ttf', italicUrl, 'italic'], ['NotoSans-BoldItalic.ttf', boldItalicUrl, 'bolditalic']] as [string, string, string][]
+      : []),
+  ]
+  const data = await Promise.all(fonts.map(([, url]) => toBase64(url)))
+  fonts.forEach(([file, , style], i) => {
+    doc.addFileToVFS(file, data[i])
+    doc.addFont(file, FONT, style)
+  })
   doc.setFont(FONT, 'normal')
   doc.setProperties({ title: 'Stammbaum', creator: 'Stammbaum-Dashboard' })
   return doc
@@ -107,6 +119,12 @@ async function loadPhotos(urls: string[], onProgress: Progress, round = false): 
   return result
 }
 
+const usesItalic = (people: PersonSummary[]) => people.some(p => nameParts(p).given.some(s => s.italic))
+
+type Weight = 'normal' | 'bold'
+const fontStyle = (weight: Weight, italic?: boolean) =>
+  (italic ? (weight === 'bold' ? 'bolditalic' : 'italic') : weight)
+
 const xml = (s: string) => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' })[c]!)
 
 function header(doc: jsPDF, title: string) {
@@ -123,15 +141,20 @@ export async function exportTreePdf(t: TreeExport, format: PaperFormat, onProgre
   const bounds = contentBounds(t.cards, t.cardW, t.cardH, t.linePoints ?? [])
   const orientation = chooseOrientation(bounds.width, bounds.height)
   onProgress('Schrift wird geladen …')
-  const doc = await createDoc(format, orientation)
+  const doc = await createDoc(format, orientation, usesItalic(t.cards.map(c => c.person)))
 
   const photos = await loadPhotos(t.cards.flatMap(c => (c.person.photo && !c.person.anonymized ? [c.person.photo] : [])), onProgress)
   onProgress('PDF wird erstellt …')
 
   // Textbreiten mit der eingebetteten Schrift messen (in Layout-Einheiten)
-  const measure = (weight: 'normal' | 'bold', size: number) => (s: string) => {
+  const measure = (weight: Weight, size: number) => (s: string) => {
     doc.setFont(FONT, weight)
     return doc.getStringUnitWidth(s) * size
+  }
+  const measureSegment = (weight: Weight, size: number) => (s: NameSegment) => {
+    const w: Weight = s.light ? 'normal' : weight
+    doc.setFont(FONT, fontStyle(w, s.italic))
+    return doc.getStringUnitWidth(s.text) * (s.light ? size * 0.9 : size)
   }
   const W = t.cardW
   const H = t.cardH
@@ -143,17 +166,35 @@ export async function exportTreePdf(t: TreeExport, format: PaperFormat, onProgre
   const cards = t.cards.map((c, i) => {
     const p = c.person
     const fill = COLORS[p.gender] ?? COLORS.U
-    const lines: { text: string, size: number, bold: boolean, color: string }[] = [
-      { text: truncate(fullName(p), textW, measure('bold', NAME_SIZE)), size: NAME_SIZE, bold: true, color: p.anonymized ? COLORS.muted : COLORS.text },
-    ]
-    if (p.birth?.date) lines.push({ text: truncate(`* ${p.birth.date}`, textW, measure('normal', small)), size: small, bold: false, color: COLORS.muted })
-    if (p.death?.date) lines.push({ text: truncate(`† ${p.death.date}`, textW, measure('normal', small)), size: small, bold: false, color: COLORS.muted })
+    const n = nameParts(p)
+    const nameLine = (segments: NameSegment[]) => ({
+      segments: fitSegments(segments, textW, measureSegment('bold', NAME_SIZE)),
+      size: NAME_SIZE, bold: true, color: p.anonymized ? COLORS.muted : COLORS.text,
+    })
+    const textLine = (text: string) =>
+      ({ segments: [{ text: truncate(text, textW, measure('normal', small)) }], size: small, bold: false, color: COLORS.muted })
+    const lines = [nameLine(joinSegments(n.given))]
+    const surname = surnameSegments(n)
+    if (surname.length) lines.push(nameLine(surname))
+    if (p.birth?.date) lines.push(textLine(`* ${p.birth.date}`))
+    if (p.death?.date) lines.push(textLine(`† ${p.death.date}`))
     // Zeilen senkrecht mittig
     const total = lines.reduce((s, l) => s + l.size * 1.25, 0)
     let y = H / 2 - total / 2
     const texts = lines.map(l => {
       y += l.size * 1.25
-      return `<text x="${textX}" y="${(y - l.size * 0.28).toFixed(1)}" font-family="${FONT}" font-weight="${l.bold ? 'bold' : 'normal'}" font-size="${l.size}" fill="${l.color}">${xml(l.text)}</text>`
+      // Jedes Textstück einzeln an seine gemessene Position – svg2pdf verliert Leerzeichen zwischen tspans
+      const base = l.bold ? 'bold' : 'normal'
+      const width = measureSegment(base, l.size)
+      let x = textX
+      return l.segments.map(seg => {
+        const lead = seg.text.startsWith(' ') ? width({ ...seg, text: ' ' }) : 0
+        const weight = seg.light ? 'normal' : base
+        const size = seg.light ? l.size * 0.9 : l.size
+        const out = `<text x="${(x + lead).toFixed(2)}" y="${(y - l.size * 0.28).toFixed(1)}" font-family="${FONT}" font-weight="${weight}"${seg.italic ? ' font-style="italic"' : ''} font-size="${size.toFixed(2)}" fill="${l.color}">${xml(seg.text.trimStart())}</text>`
+        x += width(seg)
+        return out
+      }).join('')
     }).join('')
     const photo = p.photo ? photos.get(p.photo) : undefined
     const cx = r + 8
@@ -190,9 +231,9 @@ export async function exportTreePdf(t: TreeExport, format: PaperFormat, onProgre
 
 /** Personenliste als Tabelle über mehrere Seiten (Hochformat) */
 export async function exportListPdf(list: ListExport, format: PaperFormat, onProgress: Progress) {
-  onProgress('Schrift wird geladen …')
-  const doc = await createDoc(format, 'portrait')
   const people = list.groups.flatMap(g => g.people)
+  onProgress('Schrift wird geladen …')
+  const doc = await createDoc(format, 'portrait', usesItalic(people))
   const photos = await loadPhotos(people.flatMap(p => (p.photo ? [p.photo] : [])), onProgress, true)
   onProgress('PDF wird erstellt …')
 
@@ -241,8 +282,19 @@ export async function exportListPdf(list: ListExport, format: PaperFormat, onPro
         doc.setFont(FONT, 'bold').setFontSize(7).setTextColor(COLORS.muted)
         doc.text(initials(p), left + photoD / 2, mid + 1.2, { align: 'center' })
       }
-      doc.setFont(FONT, 'bold').setFontSize(10).setTextColor(COLORS.text)
-      doc.text(fit(fullName(p), cols.born - cols.name - 4), cols.name, mid + 1.4)
+      // Name einzeilig: Vornamen (Rufname kursiv), Nachname, (geb. …)
+      const n = nameParts(p)
+      const segs = [...joinSegments(n.given), ...surnameSegments(n).map((s, i) => (i === 0 && n.given.length ? { ...s, text: ` ${s.text.trimStart()}` } : s))]
+      const nameW = (s: NameSegment) => {
+        doc.setFont(FONT, fontStyle(s.light ? 'normal' : 'bold', s.italic)).setFontSize(s.light ? 9 : 10)
+        return doc.getTextWidth(s.text)
+      }
+      let x = cols.name
+      for (const s of fitSegments(segs, cols.born - cols.name - 4, nameW)) {
+        const w = nameW(s)
+        doc.setTextColor(s.light ? COLORS.muted : COLORS.text).text(s.text, x, mid + 1.4)
+        x += w
+      }
       doc.setFont(FONT, 'normal').setFontSize(9).setTextColor(COLORS.muted)
       if (p.birth?.date) doc.text(fit(`* ${p.birth.date}`, cols.died - cols.born - 4), cols.born, mid + 1.4)
       if (p.death?.date) doc.text(fit(`† ${p.death.date}`, right - cols.died), cols.died, mid + 1.4)

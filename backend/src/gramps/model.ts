@@ -1,5 +1,5 @@
 import { dateYear, formatDate } from './dates.ts'
-import type { RawDatabase, RawEvent, RawPerson, RawPlace } from './raw.ts'
+import type { RawDatabase, RawEvent, RawName, RawPerson, RawPlace } from './raw.ts'
 
 export interface EventInfo {
   id: string
@@ -28,8 +28,14 @@ export interface Person {
   id: string
   grampsId: string
   gender: 'M' | 'F' | 'U'
+  /** Alle Vornamen */
   firstName: string
+  callName?: string
+  nickName?: string
+  /** Aktueller Nachname (Ehename, sonst Geburtsname) */
   lastName: string
+  /** Geburtsname, nur wenn er vom aktuellen Nachnamen abweicht */
+  birthName?: string
   birth?: EventInfo
   death?: EventInfo
   /** Ereignisse, bei denen die Person Hauptbeteiligte ist (inkl. Familienereignisse) */
@@ -41,6 +47,46 @@ export interface Person {
   mediaIds: string[]
   noteIds: string[]
   private: boolean
+}
+
+const MARRIED = new Set(['married name', 'ehename'])
+const BIRTH = new Set(['birth name', 'geburtsname'])
+const TAKEN = new Set(['taken', 'angenommen'])
+// Gramps-Typen kommen als Text; zur Sicherheit auch als { string } (Gramps-JSON)
+const kind = (v?: string | { string?: string }) => (typeof v === 'string' ? v : v?.string ?? '').trim().toLowerCase()
+const clean = (v?: string) => v?.trim() || undefined
+
+function surnameOf(name: RawName, taken: boolean): string | undefined {
+  const list = name.surname_list.filter(s => clean(s.surname) && TAKEN.has(kind(s.origintype)) === taken)
+  return clean((list.find(s => s.primary) ?? list[0])?.surname)
+}
+
+/**
+ * Namensbestandteile einer Person. Den Geburtsnamen pflegt man in Gramps auf
+ * verschiedene Arten; erkannt werden alle drei:
+ * - Hauptname = Ehename, dazu ein alternativer Name vom Typ „Geburtsname“
+ * - Hauptname = Geburtsname, dazu ein alternativer Name vom Typ „Ehename“
+ * - Hauptname mit mehreren Nachnamen, der Ehename mit Herkunft „Angenommen“
+ */
+export function resolveName(p: RawPerson): Pick<Person, 'firstName' | 'callName' | 'nickName' | 'lastName' | 'birthName'> {
+  const primary = p.primary_name
+  const alternates = (p.alternate_names ?? []).filter(n => !n.private)
+  const alternate = (types: Set<string>) => alternates.filter(n => types.has(kind(n.type)))
+    .map(n => surnameOf(n, false) ?? surnameOf(n, true)).find(Boolean)
+
+  const primaryMarried = MARRIED.has(kind(primary.type))
+  const married = primaryMarried
+    ? surnameOf(primary, false) ?? surnameOf(primary, true)
+    : alternate(MARRIED) ?? surnameOf(primary, true)
+  const birth = primaryMarried ? alternate(BIRTH) : surnameOf(primary, false) ?? alternate(BIRTH)
+  const lastName = married ?? birth ?? ''
+  return {
+    firstName: clean(primary.first_name) ?? '',
+    callName: clean(primary.call),
+    nickName: clean(primary.nick),
+    lastName,
+    birthName: birth && birth !== lastName ? birth : undefined,
+  }
 }
 
 export interface Note {
@@ -133,15 +179,13 @@ export function buildModel(raw: RawDatabase, loadedAt = new Date()): Model {
         .map((e): PersonEvent => ({ ...e, partner }))
     })
 
-    const surname = p.primary_name.surname_list.find(s => s.primary) ?? p.primary_name.surname_list[0]
     const photo = p.media_list[0]
     const rect = photo?.rect
     people.set(p.handle, {
       id: p.handle,
       grampsId: p.gramps_id,
       gender: p.gender === 1 ? 'M' : p.gender === 0 ? 'F' : 'U',
-      firstName: p.primary_name.call || p.primary_name.first_name,
-      lastName: surname?.surname ?? '',
+      ...resolveName(p),
       birth: primaryEvent(p, p.birth_ref_index, BIRTH_FALLBACKS),
       death: primaryEvent(p, p.death_ref_index, DEATH_FALLBACKS),
       events: [...personEvents, ...familyEvents]

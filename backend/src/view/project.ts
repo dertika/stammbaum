@@ -1,4 +1,4 @@
-import type { DetailSettings, EventDetail, LifeEvent, PersonDetails, PersonSummary, TreeResponse } from '../../../shared/types.ts'
+import { DEFAULT_NAMES, type DetailSettings, type EventDetail, type LifeEvent, type NameSettings, type PersonDetails, type PersonSummary, type TreeResponse } from '../../../shared/types.ts'
 import type { EventInfo, Model, Person } from '../gramps/model.ts'
 import { eventLabel } from './labels.ts'
 import { livingPeople } from './living.ts'
@@ -7,6 +7,8 @@ export interface ViewOptions {
   /** Lebende Personen zeigen oder anonymisieren */
   living: 'show' | 'anonymize'
   details: DetailSettings
+  /** Zusätze zum Namen; Standard: alle an */
+  names?: NameSettings
   livingYears: number
   /** Startperson in absteigender Priorität (Link, Admin, ROOT_PERSON); danach Gramps-Hauptperson */
   rootCandidates?: RootCandidate[]
@@ -53,6 +55,7 @@ function isImage(model: Model, id: string) {
 
 export function project(model: Model, options: ViewOptions): Projection {
   const d = options.details
+  const names = options.names ?? DEFAULT_NAMES
   const visible = [...model.people.values()].filter(p => !p.private)
   const visibleIds = new Set(visible.map(p => p.id))
   const living = options.living === 'anonymize' ? livingPeople(model, options.livingYears, options.now) : new Set<string>()
@@ -72,6 +75,9 @@ export function project(model: Model, options: ViewOptions): Projection {
       gender: p.gender,
       firstName: p.firstName,
       lastName: p.lastName,
+      ...(names.callName && p.callName ? { callName: p.callName } : {}),
+      ...(names.callName && p.nickName ? { nickName: p.nickName } : {}),
+      ...(names.birthName && p.birthName ? { birthName: p.birthName } : {}),
       birth: lifeEvent(p.birth, d),
       death: lifeEvent(p.death, d),
       ...rels,

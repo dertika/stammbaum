@@ -6,7 +6,7 @@ interface Tokens {
 }
 
 const KEYS = {
-  people: 'handle,gramps_id,gender,primary_name,event_ref_list,birth_ref_index,death_ref_index,family_list,parent_family_list,media_list,note_list,private',
+  people: 'handle,gramps_id,gender,primary_name,alternate_names,event_ref_list,birth_ref_index,death_ref_index,family_list,parent_family_list,media_list,note_list,private',
   families: 'handle,father_handle,mother_handle,child_ref_list,event_ref_list,private',
   events: 'handle,type,date,place,description,note_list,private',
   places: 'handle,name,placeref_list,private',

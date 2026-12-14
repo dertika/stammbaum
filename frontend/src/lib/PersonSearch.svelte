@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { PersonSummary } from '../../../shared/types.ts'
   import { fullName, lifespan, normalize } from './format.ts'
+  import PersonName from './PersonName.svelte'
 
   interface Props {
     people: PersonSummary[]
@@ -15,7 +16,7 @@
 
   const index = $derived(people
     .filter(p => !p.anonymized)
-    .map(p => ({ person: p, key: normalize(`${p.firstName} ${p.lastName} ${p.lastName} ${p.firstName}`) })))
+    .map(p => ({ person: p, key: normalize(`${fullName(p)} ${p.callName ?? ''} ${p.lastName} ${p.firstName}`) })))
 
   const results = $derived.by(() => {
     const words = normalize(query).split(/\s+/).filter(Boolean)
@@ -54,7 +55,7 @@
       {#each results as p, i (p.id)}
         <li role="option" aria-selected={i === active}>
           <button type="button" class:active={i === active} onmousedown={() => choose(p)}>
-            <span>{fullName(p)}</span>
+            <span><PersonName person={p} /></span>
             <small>{lifespan(p)}</small>
           </button>
         </li>

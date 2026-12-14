@@ -1,6 +1,6 @@
 // Erzeugt eine fiktive Musterfamilie im Format der Gramps-Web-API.
 // Aufruf: node fixtures/generate.ts > fixtures/familie-muster.json
-import type { RawDatabase, RawDate, RawEvent, RawFamily, RawPerson } from '../src/gramps/raw.ts'
+import type { RawDatabase, RawDate, RawEvent, RawFamily, RawName, RawPerson } from '../src/gramps/raw.ts'
 
 type Spec = {
   id: string
@@ -12,19 +12,27 @@ type Spec = {
   private?: boolean
   note?: string
   photo?: boolean
+  call?: string
+  nick?: string
+  /** Typ des Hauptnamens, z. B. „Married Name“ */
+  nameType?: string
+  /** durch Heirat angenommener zweiter Nachname im Hauptnamen */
+  taken?: string
+  /** alternativer Name [Typ, Nachname] */
+  alt?: [string, string]
 }
 
 const people: Spec[] = [
   { id: 'I0001', first: 'Johann', last: 'Muster', gender: 1, birth: [3, 4, 1872, 'P1'], death: [12, 1, 1941, 'P1'], photo: true, note: 'Johann war Schmied in Oberdorf und führte die Werkstatt seines Vaters weiter.' },
   { id: 'I0002', first: 'Maria', last: 'Huber', gender: 0, birth: [0, 0, 1875, 'P2'], death: [8, 9, 1950, 'P1'], photo: true },
-  { id: 'I0003', first: 'Georg', last: 'Muster', gender: 1, birth: [21, 6, 1899, 'P1'], death: [2, 2, 1972, 'P3'], photo: true },
+  { id: 'I0003', first: 'Johann Georg', call: 'Georg', last: 'Muster', gender: 1, birth: [21, 6, 1899, 'P1'], death: [2, 2, 1972, 'P3'], photo: true },
   { id: 'I0004', first: 'Anna', last: 'Muster', gender: 0, birth: [14, 2, 1902, 'P1'], death: [30, 11, 1988, 'P3'] },
-  { id: 'I0005', first: 'Elisabeth', last: 'Weber', gender: 0, birth: [5, 10, 1903, 'P4'], death: [17, 5, 1979, 'P3'], photo: true },
+  { id: 'I0005', first: 'Elisabeth', last: 'Muster', nameType: 'Married Name', alt: ['Birth Name', 'Weber'], gender: 0, birth: [5, 10, 1903, 'P4'], death: [17, 5, 1979, 'P3'], photo: true },
   { id: 'I0006', first: 'Friedrich', last: 'Weber', gender: 1, birth: [0, 0, 1870, 'P4'], death: [0, 0, 1932, 'P4'] },
   { id: 'I0007', first: 'Katharina', last: 'Schmid', gender: 0, birth: [0, 0, 1874] },
-  { id: 'I0008', first: 'Heinrich', last: 'Muster', gender: 1, birth: [9, 8, 1928, 'P3'], death: [3, 3, 2009, 'P3'], photo: true, note: 'Heinrich wanderte 1952 nach Kanada aus und kehrte 1960 zurück.' },
-  { id: 'I0009', first: 'Margarete', last: 'Muster', gender: 0, birth: [1, 12, 1931, 'P3'], death: [22, 7, 2015, 'P5'] },
-  { id: 'I0010', first: 'Ingrid', last: 'Lang', gender: 0, birth: [19, 3, 1933, 'P5'], death: [11, 11, 2020, 'P3'] },
+  { id: 'I0008', first: 'Heinrich', nick: 'Heini', last: 'Muster', gender: 1, birth: [9, 8, 1928, 'P3'], death: [3, 3, 2009, 'P3'], photo: true, note: 'Heinrich wanderte 1952 nach Kanada aus und kehrte 1960 zurück.' },
+  { id: 'I0009', first: 'Margarete', last: 'Muster', alt: ['Married Name', 'Brandt'], gender: 0, birth: [1, 12, 1931, 'P3'], death: [22, 7, 2015, 'P5'] },
+  { id: 'I0010', first: 'Ingrid', last: 'Lang', taken: 'Muster', gender: 0, birth: [19, 3, 1933, 'P5'], death: [11, 11, 2020, 'P3'] },
   { id: 'I0011', first: 'Peter', last: 'Muster', gender: 1, birth: [7, 5, 1958, 'P3'], photo: true },
   { id: 'I0012', first: 'Sabine', last: 'Muster', gender: 0, birth: [24, 9, 1961, 'P3'] },
   { id: 'I0013', first: 'Claudia', last: 'Berger', gender: 0, birth: [2, 1, 1960, 'P6'] },
@@ -106,7 +114,16 @@ for (const s of people) {
   }
   const p: RawPerson = {
     handle: h('p', s.id), gramps_id: s.id, gender: s.gender,
-    primary_name: { first_name: s.first, surname_list: [{ surname: s.last, primary: true }] },
+    primary_name: {
+      first_name: s.first, call: s.call ?? '', nick: s.nick ?? '', type: s.nameType ?? 'Birth Name',
+      surname_list: [
+        ...(s.taken ? [{ surname: s.taken, primary: true, origintype: 'Taken' }] : []),
+        { surname: s.last, primary: !s.taken, origintype: 'Inherited' },
+      ],
+    },
+    alternate_names: s.alt
+      ? [{ first_name: s.first, type: s.alt[0], surname_list: [{ surname: s.alt[1], primary: true, origintype: s.alt[0] === 'Married Name' ? 'Taken' : 'Inherited' }] } satisfies RawName]
+      : [],
     event_ref_list: refs, birth_ref_index: s.birth ? 0 : -1, death_ref_index: s.death ? (s.birth ? 1 : 0) : -1,
     family_list: [], parent_family_list: [], media_list: media, note_list: notes, private: !!s.private,
   }

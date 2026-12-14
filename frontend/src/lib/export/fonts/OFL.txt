@@ -1,4 +1,4 @@
-Noto Sans – Teilmenge (lateinische Zeichen), erzeugt mit pyftsubset aus @expo-google-fonts/noto-sans 0.4.2.
+Noto Sans – Teilmenge (lateinische Zeichen; Regular, Bold, Italic, Bold Italic), erzeugt mit pyftsubset aus @expo-google-fonts/noto-sans 0.4.2.
 Lizenz: SIL Open Font License 1.1
 
 Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic)

@@ -2,11 +2,11 @@ import type { RawDate } from './raw.ts'
 
 const MONTHS = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember']
 
+/** Datumsteil; fehlende Angaben (in Gramps 0) werden weggelassen, z. B. „3. April“ ohne Jahr */
 function part(day: number, month: number, year: number): string {
-  if (!year) return ''
-  if (!month) return String(year)
-  if (!day) return `${MONTHS[month - 1]} ${year}`
-  return `${day}. ${MONTHS[month - 1]} ${year}`
+  const monthName = month >= 1 && month <= 12 ? MONTHS[month - 1] : ''
+  const dayMonth = monthName ? (day ? `${day}. ${monthName}` : monthName) : ''
+  return [dayMonth, year ? String(year) : ''].filter(Boolean).join(' ')
 }
 
 /** Formatiert ein Gramps-Datum auf Deutsch, z. B. „um 1850“ oder „3. Mai 1921“. */

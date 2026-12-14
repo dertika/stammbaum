@@ -4,7 +4,7 @@
   import { zoom, zoomIdentity, type ZoomBehavior, type ZoomTransform } from 'd3-zoom'
   import 'd3-transition'
   import { FULL_CARD_H as CARD_H, FULL_CARD_W as CARD_W, type FullLayout, type PersonSummary } from '../../../shared/types.ts'
-  import { fullName, initials, lifespan } from './format.ts'
+  import { fitSegments, fullName, initials, joinSegments, lifespan, nameParts, surnameSegments, type NameSegment } from './format.ts'
 
   /** Kamera nach einem neuen Layout: einpassen, Fokusperson mittig oder so lassen */
   export type Camera = 'fit' | 'focus' | 'keep'
@@ -126,7 +126,28 @@
     select(svg).call(zoomer).on('dblclick.zoom', null)
   })
 
-  const short = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1)}…` : s)
+
+  // Namenszeilen nach tatsächlicher Textbreite kürzen (Schrift wie in den Stilen unten)
+  const canvas = typeof document === 'undefined' ? null : document.createElement('canvas').getContext('2d')
+  const fontFamily = typeof document === 'undefined' ? 'sans-serif' : getComputedStyle(document.documentElement).fontFamily
+  const widths = new Map<string, number>()
+  function textWidth(s: NameSegment): number {
+    const present = variant === 'present'
+    const size = s.light ? (present ? 14 : 13) : present ? 15 : 14
+    const weight = s.light ? 400 : present ? 700 : 600
+    const font = `${s.italic ? 'italic ' : ''}${weight} ${size}px ${fontFamily}`
+    const key = `${font}|${s.text}`
+    let w = widths.get(key)
+    if (w === undefined) {
+      if (canvas) {
+        canvas.font = font
+        w = canvas.measureText(s.text).width
+      } else w = s.text.length * size * 0.6
+      widths.set(key, w)
+    }
+    return w
+  }
+  const fitLine = (segments: NameSegment[], full: boolean) => fitSegments(segments, full ? CARD_W - 64 - 10 : CARD_W - 22, textWidth)
 
   function onKey(e: KeyboardEvent, id: string) {
     if (e.key === 'Enter' || e.key === ' ') {
@@ -168,8 +189,10 @@
                 <text class="initials" x="32" y={CARD_H / 2 + 5} text-anchor="middle">{initials(p)}</text>
               {/if}
             {/if}
-            <text class="name" x={detail === 'full' ? 64 : 12} y="27">{short(fullName(p), detail === 'full' ? 17 : 22)}</text>
-            <text class="dates" x={detail === 'full' ? 64 : 12} y="47">{lifespan(p)}</text>
+            {@const np = nameParts(p)}
+            <text class="name" x={detail === 'full' ? 64 : 12} y="25">{#each fitLine(joinSegments(np.given), detail === 'full') as s, i (i)}<tspan class:italic={s.italic}>{s.text}</tspan>{/each}</text>
+            <text class="name" x={detail === 'full' ? 64 : 12} y="44">{#each fitLine(surnameSegments(np), detail === 'full') as s, i (i)}<tspan class:light={s.light}>{s.text}</tspan>{/each}</text>
+            <text class="dates" x={detail === 'full' ? 64 : 12} y="64">{lifespan(p)}</text>
           {/if}
         </g>
       {/each}
@@ -207,6 +230,8 @@
   .avatar { fill: var(--surface); }
   .initials { fill: var(--muted); font-size: 15px; font-weight: 600; }
   .name { fill: var(--text); font-size: 14px; font-weight: 600; }
+  .name .italic { font-style: italic; }
+  .name .light { font-weight: 400; font-size: 13px; }
   .dates { fill: var(--muted); font-size: 12px; }
 
   /* Präsentation: helle Karten auf Schwarz, kräftige Linien */
@@ -221,6 +246,7 @@
   .present .avatar { fill: #e6e6e6; }
   .present .initials { fill: #333; }
   .present .name { fill: #000; font-size: 15px; font-weight: 700; }
+  .present .name .light { font-size: 14px; }
   .present .dates { fill: #333; font-size: 13px; }
 
   .tools { position: absolute; top: 12px; right: 12px; display: flex; gap: 6px; }

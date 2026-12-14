@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { PersonSummary } from '../../../shared/types.ts'
   import { fullName, initials, lifespan, normalize, yearOf } from './format.ts'
+  import PersonName from './PersonName.svelte'
 
   interface Props {
     people: PersonSummary[]
@@ -27,7 +28,7 @@
   const entries = $derived(visible.map(p => ({
     person: p,
     born: yearOf(p.birth?.date),
-    key: normalize(`${p.firstName} ${p.lastName} ${p.birth?.place ?? ''} ${p.death?.place ?? ''}`),
+    key: normalize(`${fullName(p)} ${p.callName ?? ''} ${p.birth?.place ?? ''} ${p.death?.place ?? ''}`),
   })))
 
   const filtered = $derived.by(() => {
@@ -93,7 +94,7 @@
                 {#if p.photo}<img src={p.photo} alt="" loading="lazy" />{:else}{initials(p)}{/if}
               </span>
               <span class="text">
-                <strong>{fullName(p)}</strong>
+                <strong><PersonName person={p} /></strong>
                 {#if lifespan(p)}<span class="dates">{lifespan(p)}</span>{/if}
                 {#if p.birth?.place}<span class="place">{p.birth.place}</span>{/if}
               </span>

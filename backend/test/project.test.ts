@@ -47,7 +47,8 @@ describe('project mit Anonymisierung', () => {
   })
   it('zeigt Verstorbene weiter mit Bild', () => {
     const georg = p.tree.people.find(x => x.id === 'pi0003')!
-    expect(georg.firstName).toBe('Georg')
+    expect(georg.firstName).toBe('Johann Georg')
+    expect(georg.callName).toBe('Georg')
     expect(georg.photo).toMatch(/^\/api\/view\/media\/mi0003\/portrait\?v=/)
     expect(p.media.get(mediaKey('mi0003', 'portrait'))?.rect).toEqual([20, 5, 80, 65])
   })
@@ -84,6 +85,20 @@ describe('project mit abgeschalteten Details', () => {
     const georg = personDetails(model, q, 'pi0003', d)!
     expect(georg.person.birth).toEqual({ date: '21. Juni 1899', place: undefined })
     expect(JSON.stringify(georg)).not.toContain('Oberdorf')
+  })
+})
+
+describe('project: Namenszusätze', () => {
+  const find = (names: ViewOptions['names'], id: string) => project(model, opts({ living: 'show', names })).tree.people.find(x => x.id === id)!
+  it('liefert Rufname, Spitzname und Geburtsname standardmäßig mit', () => {
+    expect(find(undefined, 'pi0008').nickName).toBe('Heini')
+    expect(find(undefined, 'pi0005')).toMatchObject({ lastName: 'Muster', birthName: 'Weber' })
+  })
+  it('lässt abgeschaltete Zusätze weg', () => {
+    const georg = find({ callName: false, birthName: true }, 'pi0003')
+    expect(georg.callName).toBeUndefined()
+    expect(find({ callName: false, birthName: true }, 'pi0008').nickName).toBeUndefined()
+    expect(find({ callName: true, birthName: false }, 'pi0005').birthName).toBeUndefined()
   })
 })
 

@@ -65,13 +65,20 @@ describe('Admin-Bereich', () => {
     const settings = await app.inject({ method: 'PUT', url: '/api/admin/settings', cookies, headers: json, payload: { details: { photo: false, dates: true, events: true, places: true, notes: false, extra: 1 } } })
     expect(settings.json()).toEqual({
       details: { photo: false, dates: true, events: true, places: true, notes: false },
+      names: { callName: true, birthName: true },
       startPersonId: null, ancestryDepth: 3, progenyDepth: 3,
     })
 
     // Teilweise Aktualisierung lässt die übrigen Felder stehen
     const partial = await app.inject({ method: 'PUT', url: '/api/admin/settings', cookies, headers: json, payload: { startPersonId: 'pi0003', progenyDepth: 5 } })
     expect(partial.json()).toMatchObject({ details: { photo: false }, startPersonId: 'pi0003', ancestryDepth: 3, progenyDepth: 5 })
-    for (const bad of [{ ancestryDepth: 0 }, { progenyDepth: 9 }, { ancestryDepth: 2.5 }, { startPersonId: 42 }]) {
+    const names = await app.inject({ method: 'PUT', url: '/api/admin/settings', cookies, headers: json, payload: { names: { birthName: false, extra: 1 } } })
+    expect(names.json().names).toEqual({ callName: true, birthName: false })
+    const tree = (await app.inject({ url: '/api/view/tree' })).json()
+    const margarete = tree.people.find((p: { id: string }) => p.id === 'pi0009')
+    expect(margarete).toMatchObject({ firstName: 'Margarete', lastName: 'Brandt' })
+    expect(margarete.birthName).toBeUndefined()
+    for (const bad of [{ names: 'x' }, { ancestryDepth: 0 }, { progenyDepth: 9 }, { ancestryDepth: 2.5 }, { startPersonId: 42 }]) {
       const res = await app.inject({ method: 'PUT', url: '/api/admin/settings', cookies, headers: json, payload: bad })
       expect(res.statusCode, JSON.stringify(bad)).toBe(400)
     }

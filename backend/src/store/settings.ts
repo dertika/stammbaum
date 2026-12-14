@@ -1,4 +1,4 @@
-import { DEFAULT_DEPTH, DEFAULT_DETAILS, DEPTH_MAX, DEPTH_MIN, type DetailSettings } from '../../../shared/types.ts'
+import { DEFAULT_DEPTH, DEFAULT_DETAILS, DEFAULT_NAMES, DEPTH_MAX, DEPTH_MIN, type DetailSettings, type NameSettings } from '../../../shared/types.ts'
 import type { Db } from './db.ts'
 
 /** Globale Einstellungen als JSON in einer Schlüssel-Wert-Tabelle. */
@@ -27,6 +27,15 @@ export class SettingsStore {
   setDetails(details: DetailSettings) {
     const clean = Object.fromEntries(Object.keys(DEFAULT_DETAILS).map(k => [k, !!details[k as keyof DetailSettings]]))
     this.write('details', clean)
+  }
+
+  names(): NameSettings {
+    return { ...DEFAULT_NAMES, ...this.read<Partial<NameSettings>>('names') }
+  }
+
+  setNames(names: NameSettings) {
+    const clean = Object.fromEntries(Object.keys(DEFAULT_NAMES).map(k => [k, !!names[k as keyof NameSettings]]))
+    this.write('names', clean)
   }
 
   /** Gramps-Handle der globalen Startperson; null = Gramps-Hauptperson */

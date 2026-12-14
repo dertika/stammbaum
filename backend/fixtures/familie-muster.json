@@ -6,13 +6,18 @@
    "gender": 1,
    "primary_name": {
     "first_name": "Johann",
+    "call": "",
+    "nick": "",
+    "type": "Birth Name",
     "surname_list": [
      {
       "surname": "Muster",
-      "primary": true
+      "primary": true,
+      "origintype": "Inherited"
      }
     ]
    },
+   "alternate_names": [],
    "event_ref_list": [
     {
      "ref": "ei0001b",
@@ -57,13 +62,18 @@
    "gender": 0,
    "primary_name": {
     "first_name": "Maria",
+    "call": "",
+    "nick": "",
+    "type": "Birth Name",
     "surname_list": [
      {
       "surname": "Huber",
-      "primary": true
+      "primary": true,
+      "origintype": "Inherited"
      }
     ]
    },
+   "alternate_names": [],
    "event_ref_list": [
     {
      "ref": "ei0002b",
@@ -101,14 +111,19 @@
    "gramps_id": "I0003",
    "gender": 1,
    "primary_name": {
-    "first_name": "Georg",
+    "first_name": "Johann Georg",
+    "call": "Georg",
+    "nick": "",
+    "type": "Birth Name",
     "surname_list": [
      {
       "surname": "Muster",
-      "primary": true
+      "primary": true,
+      "origintype": "Inherited"
      }
     ]
    },
+   "alternate_names": [],
    "event_ref_list": [
     {
      "ref": "ei0003b",
@@ -147,13 +162,18 @@
    "gender": 0,
    "primary_name": {
     "first_name": "Anna",
+    "call": "",
+    "nick": "",
+    "type": "Birth Name",
     "surname_list": [
      {
       "surname": "Muster",
-      "primary": true
+      "primary": true,
+      "origintype": "Inherited"
      }
     ]
    },
+   "alternate_names": [],
    "event_ref_list": [
     {
      "ref": "ei0004b",
@@ -180,13 +200,30 @@
    "gender": 0,
    "primary_name": {
     "first_name": "Elisabeth",
+    "call": "",
+    "nick": "",
+    "type": "Married Name",
     "surname_list": [
      {
-      "surname": "Weber",
-      "primary": true
+      "surname": "Muster",
+      "primary": true,
+      "origintype": "Inherited"
      }
     ]
    },
+   "alternate_names": [
+    {
+     "first_name": "Elisabeth",
+     "type": "Birth Name",
+     "surname_list": [
+      {
+       "surname": "Weber",
+       "primary": true,
+       "origintype": "Inherited"
+      }
+     ]
+    }
+   ],
    "event_ref_list": [
     {
      "ref": "ei0005b",
@@ -225,13 +262,18 @@
    "gender": 1,
    "primary_name": {
     "first_name": "Friedrich",
+    "call": "",
+    "nick": "",
+    "type": "Birth Name",
     "surname_list": [
      {
       "surname": "Weber",
-      "primary": true
+      "primary": true,
+      "origintype": "Inherited"
      }
     ]
    },
+   "alternate_names": [],
    "event_ref_list": [
     {
      "ref": "ei0006b",
@@ -258,13 +300,18 @@
    "gender": 0,
    "primary_name": {
     "first_name": "Katharina",
+    "call": "",
+    "nick": "",
+    "type": "Birth Name",
     "surname_list": [
      {
       "surname": "Schmid",
-      "primary": true
+      "primary": true,
+      "origintype": "Inherited"
      }
     ]
    },
+   "alternate_names": [],
    "event_ref_list": [
     {
      "ref": "ei0007b",
@@ -287,13 +334,18 @@
    "gender": 1,
    "primary_name": {
     "first_name": "Heinrich",
+    "call": "",
+    "nick": "Heini",
+    "type": "Birth Name",
     "surname_list": [
      {
       "surname": "Muster",
-      "primary": true
+      "primary": true,
+      "origintype": "Inherited"
      }
     ]
    },
+   "alternate_names": [],
    "event_ref_list": [
     {
      "ref": "ei0008b",
@@ -347,13 +399,30 @@
    "gender": 0,
    "primary_name": {
     "first_name": "Margarete",
+    "call": "",
+    "nick": "",
+    "type": "Birth Name",
     "surname_list": [
      {
       "surname": "Muster",
-      "primary": true
+      "primary": true,
+      "origintype": "Inherited"
      }
     ]
    },
+   "alternate_names": [
+    {
+     "first_name": "Margarete",
+     "type": "Married Name",
+     "surname_list": [
+      {
+       "surname": "Brandt",
+       "primary": true,
+       "origintype": "Taken"
+      }
+     ]
+    }
+   ],
    "event_ref_list": [
     {
      "ref": "ei0009b",
@@ -382,13 +451,23 @@
    "gender": 0,
    "primary_name": {
     "first_name": "Ingrid",
+    "call": "",
+    "nick": "",
+    "type": "Birth Name",
     "surname_list": [
      {
+      "surname": "Muster",
+      "primary": true,
+      "origintype": "Taken"
+     },
+     {
       "surname": "Lang",
-      "primary": true
+      "primary": false,
+      "origintype": "Inherited"
      }
     ]
    },
+   "alternate_names": [],
    "event_ref_list": [
     {
      "ref": "ei0010b",
@@ -415,13 +494,18 @@
    "gender": 1,
    "primary_name": {
     "first_name": "Peter",
+    "call": "",
+    "nick": "",
+    "type": "Birth Name",
     "surname_list": [
      {
       "surname": "Muster",
-      "primary": true
+      "primary": true,
+      "origintype": "Inherited"
      }
     ]
    },
+   "alternate_names": [],
    "event_ref_list": [
     {
      "ref": "ei0011b",
@@ -460,13 +544,18 @@
    "gender": 0,
    "primary_name": {
     "first_name": "Sabine",
+    "call": "",
+    "nick": "",
+    "type": "Birth Name",
     "surname_list": [
      {
       "surname": "Muster",
-      "primary": true
+      "primary": true,
+      "origintype": "Inherited"
      }
     ]
    },
+   "alternate_names": [],
    "event_ref_list": [
     {
      "ref": "ei0012b",
@@ -491,13 +580,18 @@
    "gender": 0,
    "primary_name": {
     "first_name": "Claudia",
+    "call": "",
+    "nick": "",
+    "type": "Birth Name",
     "surname_list": [
      {
       "surname": "Berger",
-      "primary": true
+      "primary": true,
+      "origintype": "Inherited"
      }
     ]
    },
+   "alternate_names": [],
    "event_ref_list": [
     {
      "ref": "ei0013b",
@@ -520,13 +614,18 @@
    "gender": 1,
    "primary_name": {
     "first_name": "Thomas",
+    "call": "",
+    "nick": "",
+    "type": "Birth Name",
     "surname_list": [
      {
       "surname": "Muster",
-      "primary": true
+      "primary": true,
+      "origintype": "Inherited"
      }
     ]
    },
+   "alternate_names": [],
    "event_ref_list": [
     {
      "ref": "ei0014b",
@@ -551,13 +650,18 @@
    "gender": 0,
    "primary_name": {
     "first_name": "Julia",
+    "call": "",
+    "nick": "",
+    "type": "Birth Name",
     "surname_list": [
      {
       "surname": "Muster",
-      "primary": true
+      "primary": true,
+      "origintype": "Inherited"
      }
     ]
    },
+   "alternate_names": [],
    "event_ref_list": [
     {
      "ref": "ei0015b",
@@ -580,13 +684,18 @@
    "gender": 0,
    "primary_name": {
     "first_name": "Lena",
+    "call": "",
+    "nick": "",
+    "type": "Birth Name",
     "surname_list": [
      {
       "surname": "Muster",
-      "primary": true
+      "primary": true,
+      "origintype": "Inherited"
      }
     ]
    },
+   "alternate_names": [],
    "event_ref_list": [
     {
      "ref": "ei0016b",
@@ -609,13 +718,18 @@
    "gender": 1,
    "primary_name": {
     "first_name": "Karl",
+    "call": "",
+    "nick": "",
+    "type": "Birth Name",
     "surname_list": [
      {
       "surname": "Huber",
-      "primary": true
+      "primary": true,
+      "origintype": "Inherited"
      }
     ]
    },
+   "alternate_names": [],
    "event_ref_list": [
     {
      "ref": "ei0017b",
@@ -642,13 +756,18 @@
    "gender": 0,
    "primary_name": {
     "first_name": "Theresia",
+    "call": "",
+    "nick": "",
+    "type": "Birth Name",
     "surname_list": [
      {
       "surname": "Maier",
-      "primary": true
+      "primary": true,
+      "origintype": "Inherited"
      }
     ]
    },
+   "alternate_names": [],
    "event_ref_list": [
     {
      "ref": "ei0018b",
@@ -675,13 +794,18 @@
    "gender": 1,
    "primary_name": {
     "first_name": "Martin",
+    "call": "",
+    "nick": "",
+    "type": "Birth Name",
     "surname_list": [
      {
       "surname": "Vogel",
-      "primary": true
+      "primary": true,
+      "origintype": "Inherited"
      }
     ]
    },
+   "alternate_names": [],
    "event_ref_list": [
     {
      "ref": "ei0019b",
@@ -704,13 +828,18 @@
    "gender": 0,
    "primary_name": {
     "first_name": "Sophie",
+    "call": "",
+    "nick": "",
+    "type": "Birth Name",
     "surname_list": [
      {
       "surname": "Vogel",
-      "primary": true
+      "primary": true,
+      "origintype": "Inherited"
      }
     ]
    },
+   "alternate_names": [],
    "event_ref_list": [
     {
      "ref": "ei0020b",
@@ -733,13 +862,18 @@
    "gender": 1,
    "primary_name": {
     "first_name": "Andreas",
+    "call": "",
+    "nick": "",
+    "type": "Birth Name",
     "surname_list": [
      {
       "surname": "Muster",
-      "primary": true
+      "primary": true,
+      "origintype": "Inherited"
      }
     ]
    },
+   "alternate_names": [],
    "event_ref_list": [],
    "birth_ref_index": -1,
    "death_ref_index": -1,
@@ -757,13 +891,18 @@
    "gender": 0,
    "primary_name": {
     "first_name": "Gerda",
+    "call": "",
+    "nick": "",
+    "type": "Birth Name",
     "surname_list": [
      {
       "surname": "Klein",
-      "primary": true
+      "primary": true,
+      "origintype": "Inherited"
      }
     ]
    },
+   "alternate_names": [],
    "event_ref_list": [
     {
      "ref": "ei0022b",
@@ -790,13 +929,18 @@
    "gender": 1,
    "primary_name": {
     "first_name": "Klaus",
+    "call": "",
+    "nick": "",
+    "type": "Birth Name",
     "surname_list": [
      {
       "surname": "Muster",
-      "primary": true
+      "primary": true,
+      "origintype": "Inherited"
      }
     ]
    },
+   "alternate_names": [],
    "event_ref_list": [
     {
      "ref": "ei0023b",
@@ -819,13 +963,18 @@
    "gender": 1,
    "primary_name": {
     "first_name": "Otto",
+    "call": "",
+    "nick": "",
+    "type": "Birth Name",
     "surname_list": [
      {
       "surname": "Brandt",
-      "primary": true
+      "primary": true,
+      "origintype": "Inherited"
      }
     ]
    },
+   "alternate_names": [],
    "event_ref_list": [
     {
      "ref": "ei0024b",
@@ -2138,14 +2287,14 @@
   {
    "handle": "mi0003",
    "mime": "image/jpeg",
-   "desc": "Foto Georg Muster",
+   "desc": "Foto Johann Georg Muster",
    "checksum": "cI0003",
    "private": false
   },
   {
    "handle": "mi0005",
    "mime": "image/jpeg",
-   "desc": "Foto Elisabeth Weber",
+   "desc": "Foto Elisabeth Muster",
    "checksum": "cI0005",
    "private": false
   },

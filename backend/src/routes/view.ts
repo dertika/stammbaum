@@ -48,7 +48,7 @@ export function viewRoutes({ config, cache, images, links, settings, presentatio
       ...(settings.startPerson() ? [{ id: settings.startPerson()! }] : []),
       ...(config.rootPerson ? [{ grampsId: config.rootPerson }] : []),
     ]
-    const base = { livingYears: config.livingYears, rootCandidates: globalRoots, details: settings.details() }
+    const base = { livingYears: config.livingYears, rootCandidates: globalRoots, details: settings.details(), names: settings.names() }
     const fromLink = (link: ActiveLink, preview = false): Resolved => ({
       access: {
         label: link.label,

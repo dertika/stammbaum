@@ -11,6 +11,10 @@
     { key: 'places', label: 'Orte', hint: 'Orte von Geburt, Tod und Ereignissen' },
     { key: 'notes', label: 'Notizen', hint: 'Notizen zu Personen aus Gramps' },
   ]
+  const NAME_OPTIONS: { key: keyof DisplaySettings['names'], label: string, hint: string }[] = [
+    { key: 'callName', label: 'Rufname und Spitzname', hint: 'kursiv: „Johann Georg Muster“ mit kursivem Georg, „Heinrich Heini Muster“' },
+    { key: 'birthName', label: 'Geburtsname', hint: 'hinter dem Nachnamen: „Margarete Brandt (geb. Muster)“' },
+  ]
   const DEPTHS = Array.from({ length: DEPTH_MAX - DEPTH_MIN + 1 }, (_, i) => DEPTH_MIN + i)
 
   let settings = $state<DisplaySettings | null>(null)
@@ -77,6 +81,19 @@
         </label>
       </div>
       <p class="muted small">Besucher können die Tiefe selbst mit +/− ändern; ihr Browser merkt sich das.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Namen</h2>
+    <p class="muted">Zusätze zum Namen in Baum, Liste, Details und PDF. Der Geburtsname wird aus Gramps übernommen – aus einem alternativen Namen vom Typ „Geburtsname“ bzw. „Ehename“ oder aus einem Nachnamen mit Herkunft „Angenommen“.</p>
+    <div class="admin-card options">
+      {#each NAME_OPTIONS as o (o.key)}
+        <label>
+          <input type="checkbox" bind:checked={settings.names[o.key]} onchange={save} />
+          <span><strong>{o.label}</strong><small>{o.hint}</small></span>
+        </label>
+      {/each}
     </div>
   </section>
 

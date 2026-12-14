@@ -2,6 +2,7 @@
   import type { MediaDetail, PersonDetails, PersonSummary } from '../../../shared/types.ts'
   import { fetchPerson } from './api.ts'
   import { fullName, initials, lifespan } from './format.ts'
+  import PersonName from './PersonName.svelte'
 
   interface Props {
     id: string
@@ -52,7 +53,7 @@
         {#if person.photo}<img src={person.photo} alt="" />{:else}<span>{initials(person)}</span>{/if}
       </div>
       <div>
-        <h2>{fullName(person)}</h2>
+        <h2><PersonName {person} /></h2>
         {#if lifespan(person)}<p class="muted">{lifespan(person)}</p>{/if}
       </div>
     </div>

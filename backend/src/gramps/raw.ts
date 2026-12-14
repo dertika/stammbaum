@@ -15,12 +15,20 @@ export interface RawDate {
 export interface RawSurname {
   surname: string
   primary?: boolean
+  /** Herkunft, z. B. „Inherited“, „Taken“ (durch Heirat angenommen), „Given“ */
+  origintype?: string
 }
 
 export interface RawName {
   first_name: string
+  /** Rufname – üblicherweise einer der Vornamen */
   call?: string
+  /** Spitzname */
+  nick?: string
+  /** Namenstyp, z. B. „Birth Name“, „Married Name“, „Also Known As“ */
+  type?: string
   surname_list: RawSurname[]
+  private?: boolean
 }
 
 export interface RawRef {
@@ -43,6 +51,7 @@ export interface RawPerson {
   /** 0 weiblich, 1 männlich, 2 unbekannt */
   gender: number
   primary_name: RawName
+  alternate_names?: RawName[]
   event_ref_list: RawEventRef[]
   birth_ref_index: number
   death_ref_index: number

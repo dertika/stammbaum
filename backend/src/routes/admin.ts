@@ -54,6 +54,7 @@ export function adminRoutes({ config, cache, images, links, settings, presentati
 
     const displaySettings = (): DisplaySettings => ({
       details: settings.details(),
+      names: settings.names(),
       startPersonId: settings.startPerson(),
       ...settings.depth(),
     })
@@ -65,6 +66,7 @@ export function adminRoutes({ config, cache, images, links, settings, presentati
       const b = req.body ?? {}
       try {
         if (b.details !== undefined && (typeof b.details !== 'object' || b.details === null)) throw new Error('Ungültige Detail-Einstellungen')
+        if (b.names !== undefined && (typeof b.names !== 'object' || b.names === null)) throw new Error('Ungültige Namens-Einstellungen')
         const depth = { ...settings.depth() }
         for (const key of ['ancestryDepth', 'progenyDepth'] as const) {
           if (b[key] === undefined) continue
@@ -73,6 +75,7 @@ export function adminRoutes({ config, cache, images, links, settings, presentati
         }
         const start = 'startPersonId' in b ? personRef(b.startPersonId) : undefined
         if (b.details) settings.setDetails(b.details)
+        if (b.names) settings.setNames({ ...settings.names(), ...b.names })
         settings.setDepth(depth)
         if (start !== undefined) settings.setStartPerson(start)
         return displaySettings()
@@ -117,7 +120,7 @@ export function adminRoutes({ config, cache, images, links, settings, presentati
           const d = year(p.death?.date)
           return {
             id: p.id,
-            name: [p.firstName, p.lastName].filter(Boolean).join(' ') || p.grampsId,
+            name: [p.firstName, p.lastName, p.birthName && `(geb. ${p.birthName})`].filter(Boolean).join(' ') || p.grampsId,
             lifespan: b && d ? `${b} – ${d}` : b ? `* ${b}` : d ? `† ${d}` : '',
             private: p.private,
           }

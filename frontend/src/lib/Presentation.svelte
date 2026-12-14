@@ -1,7 +1,8 @@
 <script lang="ts">
   import { onMount } from 'svelte'
   import type { PersonSummary, Presentation } from '../../../shared/types.ts'
-  import { fullName, lifespan } from './format.ts'
+  import { lifespan } from './format.ts'
+  import PersonName from './PersonName.svelte'
   import { TreeNavigator } from './navigation.ts'
   import FocusTree from './FocusTree.svelte'
 
@@ -119,8 +120,8 @@
 
   {#if person}
     <div class="caption" aria-live="polite">
-      <h2>{station?.title || fullName(person)}</h2>
-      {#if station?.title && !person.anonymized}<p class="sub">{fullName(person)}{lifespan(person) ? ` · ${lifespan(person)}` : ''}</p>
+      <h2>{#if station?.title}{station.title}{:else}<PersonName {person} />{/if}</h2>
+      {#if station?.title && !person.anonymized}<p class="sub"><PersonName {person} />{lifespan(person) ? ` · ${lifespan(person)}` : ''}</p>
       {:else if lifespan(person)}<p class="sub">{lifespan(person)}</p>{/if}
       {#if station?.text}<p class="text">{station.text}</p>{/if}
     </div>

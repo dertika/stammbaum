@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { FULL_CARD_H } from '../../shared/types.ts'
+import { FULL_CARD_H, FULL_CARD_W } from '../../shared/types.ts'
 import { buildModel } from '../src/gramps/model.ts'
 import type { RawDatabase } from '../src/gramps/raw.ts'
 import { arrangePartners, generations, layoutAll, type LayoutPerson } from '../src/view/fullLayout.ts'
@@ -154,8 +154,8 @@ describe('Rechtwinklige Linien', () => {
     })
 
     it(`${name}: keine Linie läuft durch eine Karte`, () => {
-      const halfW = 210 / 2
-      const halfH = 64 / 2
+      const halfW = FULL_CARD_W / 2
+      const halfH = FULL_CARD_H / 2
       // Karten nach Reihen gruppieren: ein Stück muss nur gegen die Reihen geprüft werden,
       // deren Höhe es überdeckt (sonst Millionen Vergleiche – auf CI zu langsam)
       const rows = new Map<number, { id: string, x: number }[]>()
@@ -263,14 +263,14 @@ describe('Mehrere Partner und kinderlose Paare', () => {
   it('zeichnet beide Ehelinien, auch die kinderlose', () => {
     const marriage = (a: { x: number, y: number }, b: { x: number, y: number }) => {
       const [l1, r1] = a.x < b.x ? [a, b] : [b, a]
-      return l.links.some(k2 => String(k2.points) === String([[l1.x + 105, l1.y], [r1.x - 105, r1.y]]))
+      return l.links.some(k2 => String(k2.points) === String([[l1.x + FULL_CARD_W / 2, l1.y], [r1.x - FULL_CARD_W / 2, r1.y]]))
     }
     expect(marriage(v, e)).toBe(true)
     expect(marriage(v, w)).toBe(true)
   })
 
   it('hängt das Kind an die Verbindung mit der Mutter', () => {
-    const toChild = l.links.find(k2 => String(k2.points.at(-1)) === String([k.x, k.y - 32]))
+    const toChild = l.links.find(k2 => String(k2.points.at(-1)) === String([k.x, k.y - FULL_CARD_H / 2]))
     expect(toChild).toBeDefined()
     // Elternlinie der Familie beginnt mittig zwischen Vater und Mutter, nicht bei der aktuellen Frau
     expect(l.links.some(k2 => String(k2.points[0]) === String([(v.x + e.x) / 2, v.y]))).toBe(true)
